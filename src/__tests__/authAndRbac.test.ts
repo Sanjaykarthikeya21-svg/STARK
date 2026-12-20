@@ -1082,6 +1082,36 @@ describe('Student upload & paste quest generation', () => {
     expect(isRetryableGeminiError(new Error('request timed out'))).toBe(true);
     expect(isRetryableGeminiError(new Error('read ECONNRESET'))).toBe(true);
   });
+
+  it('allows AI Studio and Cloud Run frame-ancestors in production by default and honors HTTPS HSTS', async () => {
+    const prevNodeEnv = process.env.NODE_ENV;
+    const prevStrict = process.env.STRICT_FRAME_ANCESTORS;
+    process.env.NODE_ENV = 'production';
+    delete process.env.STRICT_FRAME_ANCESTORS;
+    try {
+      const httpRes = await fetch(`${uplBaseUrl}/healthz`);
+      expect(httpRes.status).toBe(200);
+      const csp = httpRes.headers.get('content-security-policy') ?? '';
+      expect(csp).toContain('https://aistudio.google.com');
+      expect(csp).toContain('https://*.run.app');
+      expect(csp).not.toContain("frame-ancestors 'none'");
+      expect(httpRes.headers.get('strict-transport-security')).toBeNull();
+
+      const httpsRes = await fetch(`${uplBaseUrl}/healthz`, {
+        headers: { 'X-Forwarded-Proto': 'https' },
+      });
+      expect(httpsRes.headers.get('strict-transport-security')).toContain('max-age=31536000');
+
+      process.env.STRICT_FRAME_ANCESTORS = 'true';
+      const strictRes = await fetch(`${uplBaseUrl}/healthz`);
+      expect(strictRes.headers.get('content-security-policy')).toContain("frame-ancestors 'none'");
+    } finally {
+      if (prevNodeEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = prevNodeEnv;
+      if (prevStrict === undefined) delete process.env.STRICT_FRAME_ANCESTORS;
+      else process.env.STRICT_FRAME_ANCESTORS = prevStrict;
+    }
+  });
 });
 
 

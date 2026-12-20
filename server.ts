@@ -21,10 +21,20 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.resolve(process.cwd(), 'dist');
-    if (fs.existsSync(distPath)) {
+    const distIndex = path.join(distPath, 'index.html');
+    if (!fs.existsSync(distIndex)) {
+      console.log('dist/index.html not found; building production client bundle...');
+      const { build } = await import('vite');
+      await build();
+    }
+    if (fs.existsSync(distIndex)) {
       app.use(express.static(distPath));
-      app.get('*', (_req, res) => {
-        res.sendFile(path.join(distPath, 'index.html'));
+      app.get('*', (req, res, next) => {
+        if (req.path.startsWith('/api/')) {
+          next();
+          return;
+        }
+        res.sendFile(distIndex);
       });
     }
   }

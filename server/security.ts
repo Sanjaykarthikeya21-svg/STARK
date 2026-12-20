@@ -9,7 +9,7 @@ import type { UserRole } from '../src/schemas/domain.ts';
  * - Short-lived MFA challenge tokens for mandatory staff TOTP verification
  * - Logout-everywhere session revocation
  * - Exponential-backoff login rate limiter with lockout
- * - Strict CSP (zero third-party font/CDN hosts, frame-ancestors 'none') + HSTS
+ * - Strict CSP (zero third-party font/CDN hosts) + HTTPS-conditional HSTS
  */
 
 export const SESSION_TTL_MS = 2 * 60 * 60 * 1000; // 2 hours hard cap
@@ -274,15 +274,18 @@ export function clearAllSessionsForTest(): void {
   loginAttempts.clear();
 }
 
-export function applySecurityHeaders(_req: Request, res: Response, next: NextFunction): void {
+export function applySecurityHeaders(req: Request, res: Response, next: NextFunction): void {
   const isProd = process.env.NODE_ENV === 'production';
+  const forwardedProto = req.header('x-forwarded-proto')?.split(',')[0]?.trim().toLowerCase();
+  const isHttps = req.secure || forwardedProto === 'https';
+
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader(
     'Permissions-Policy',
     'camera=(), microphone=(), geolocation=(), payment=()',
   );
-  if (isProd) {
+  if (isProd && isHttps) {
     res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   }
 
@@ -294,9 +297,11 @@ export function applySecurityHeaders(_req: Request, res: Response, next: NextFun
     ? "style-src 'self'"
     : "style-src 'self' 'unsafe-inline'";
 
-  const frameAncestors = isProd
-    ? "frame-ancestors 'none'"
-    : "frame-ancestors 'self' https://aistudio.google.com https://*.aistudio.google.com https://*.google.com https://*.googleusercontent.com https://*.run.app";
+  // Allow AI Studio share-link / Cloud Run preview frames by default; standalone deployments can opt into 'none'.
+  const frameAncestors =
+    isProd && process.env.STRICT_FRAME_ANCESTORS === 'true'
+      ? "frame-ancestors 'none'"
+      : "frame-ancestors 'self' https://aistudio.google.com https://*.aistudio.google.com https://*.google.com https://*.googleusercontent.com https://*.run.app";
 
   res.setHeader(
     'Content-Security-Policy',

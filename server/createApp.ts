@@ -230,7 +230,11 @@ export function createApiApp(providedDb?: DevDatabase, options?: ApiAppOptions) 
   };
 
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, mode: 'local-dev' });
+    res.json({ ok: true, mode: process.env.NODE_ENV === 'production' ? 'production' : 'local-dev' });
+  });
+
+  app.get('/healthz', (_req, res) => {
+    res.json({ ok: true });
   });
 
   // Safe non-secret hint strictly for dev previews (never emits secrets in production)
