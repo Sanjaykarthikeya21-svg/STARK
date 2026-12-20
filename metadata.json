@@ -1,0 +1,6 @@
+{
+  "name": "STARK 2K89",
+  "description": "Turn pasted educational text into interactive 3D Treasure Quests and Live Demo simulations rendered in a strict five-colour cinematic PBR palette.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

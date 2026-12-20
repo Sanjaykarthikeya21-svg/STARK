@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#2D2B38" />
+  <rect x="44" y="44" width="424" height="424" rx="76" fill="none" stroke="#6E6A94" stroke-width="12" />
+  <!-- Chest lid -->
+  <path d="M126 226 C126 156, 386 156, 386 226 Z" fill="#6E6A94" stroke="#C9A982" stroke-width="14" stroke-linejoin="round" />
+  <!-- Chest base -->
+  <rect x="126" y="232" width="260" height="148" rx="18" fill="#2D2B38" stroke="#C9A982" stroke-width="14" />
+  <!-- Vertical metal straps -->
+  <rect x="166" y="232" width="20" height="148" fill="#6E6A94" />
+  <rect x="326" y="232" width="20" height="148" fill="#6E6A94" />
+  <!-- Center medallion padlock -->
+  <circle cx="256" cy="242" r="46" fill="#C9A982" stroke="#FAF9F6" stroke-width="10" />
+  <circle cx="256" cy="234" r="14" fill="#2D2B38" />
+  <path d="M248 242 L264 242 L268 268 L244 268 Z" fill="#2D2B38" />
+</svg>

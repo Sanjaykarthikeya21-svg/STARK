@@ -1,0 +1,22 @@
+-- STARK 2K89 — Versioned Schema Migration 0001 (Rollback)
+drop table if exists public.support_reports cascade;
+drop trigger if exists trg_audit_no_update on public.audit_log;
+drop table if exists public.audit_log cascade;
+drop function if exists public.prevent_audit_mutation();
+drop table if exists public.uploads cascade;
+drop table if exists public.awards cascade;
+drop table if exists public.quest_progress cascade;
+drop table if exists public.quests cascade;
+drop table if exists public.decorations cascade;
+drop table if exists public.topics cascade;
+drop table if exists public.branches cascade;
+drop table if exists public.consent_records cascade;
+drop table if exists public.student_profiles cascade;
+drop table if exists public.staff_profiles cascade;
+drop table if exists public.schools cascade;
+drop type if exists public.topic_status;
+drop type if exists public.topic_visibility;
+drop type if exists public.topic_source;
+drop type if exists public.consent_status;
+drop type if exists public.compliance_profile;
+drop type if exists public.user_role;

@@ -1,0 +1,24 @@
+-- STARK 2K89 — Versioned Migration 0002: RLS Rollback
+drop policy if exists support_insert on public.support_reports;
+drop policy if exists support_select on public.support_reports;
+drop policy if exists audit_select_super_admin on public.audit_log;
+drop policy if exists uploads_insert_owner on public.uploads;
+drop policy if exists uploads_select on public.uploads;
+drop policy if exists awards_select on public.awards;
+drop policy if exists progress_update_student on public.quest_progress;
+drop policy if exists progress_write_student on public.quest_progress;
+drop policy if exists progress_select on public.quest_progress;
+drop policy if exists quests_select on public.quests;
+drop policy if exists topics_select on public.topics;
+drop policy if exists branches_manage_staff on public.branches;
+drop policy if exists branches_select on public.branches;
+drop policy if exists consent_manage_super_admin on public.consent_records;
+drop policy if exists consent_select on public.consent_records;
+drop policy if exists student_profiles_select on public.student_profiles;
+drop policy if exists staff_manage_super_admin on public.staff_profiles;
+drop policy if exists staff_select on public.staff_profiles;
+drop policy if exists schools_update_super_admin on public.schools;
+drop policy if exists schools_select on public.schools;
+drop function if exists public.teacher_can_access_class(text, text);
+drop function if exists public.current_user_role();
+drop function if exists public.current_school_id();

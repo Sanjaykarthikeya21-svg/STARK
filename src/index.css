@@ -1,0 +1,135 @@
+@import "tailwindcss";
+
+/*
+ * STARK 2K89 — Strict Five-Colour Palette Token System
+ * Mirrors src/design/palette.ts and OVERRIDES (never extends) Tailwind's default colours.
+ * No other hex literals are permitted anywhere in src/.
+ */
+:root {
+  --palette-plum: #2D2B38;
+  --palette-lavender: #6E6A94;
+  --palette-sand: #C9A982;
+  --palette-ivory: #FAF9F6;
+  --palette-white: #FFFFFF;
+
+  --surface-plum-deep: color-mix(in srgb, var(--palette-plum) 84%, var(--palette-plum));
+  --surface-glass-plum: color-mix(in srgb, var(--palette-plum) 82%, transparent);
+  --surface-glass-ivory: color-mix(in srgb, var(--palette-ivory) 10%, var(--palette-plum));
+  --glow-sand-inner: color-mix(in srgb, var(--palette-sand) 26%, transparent);
+  --glow-lavender-ring: color-mix(in srgb, var(--palette-lavender) 55%, transparent);
+  --hairline-lavender: color-mix(in srgb, var(--palette-lavender) 46%, transparent);
+  --hairline-ivory: color-mix(in srgb, var(--palette-ivory) 18%, transparent);
+  --hairline-sand: color-mix(in srgb, var(--palette-sand) 65%, transparent);
+
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+  --space-unit: 8px;
+}
+
+@theme {
+  /* Completely override Tailwind's default colour palette */
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-plum: var(--palette-plum);
+  --color-lavender: var(--palette-lavender);
+  --color-sand: var(--palette-sand);
+  --color-ivory: var(--palette-ivory);
+  --color-white: var(--palette-white);
+
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: var(--palette-plum);
+    color: var(--palette-ivory);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* High-contrast accessible focus ring using sand & ivory only */
+  :focus-visible {
+    outline: 2px solid var(--palette-ivory);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--palette-sand);
+  }
+}
+
+/* Reduced-motion safeguard respects both system setting and in-app toggle */
+html[data-reduced-motion="true"] *,
+html[data-reduced-motion="true"] *::before,
+html[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *:not([data-allow-motion="true"]) {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Frosted ivory/plum surface without heavy backdrop-blur over WebGL */
+.stark-glass-input {
+  background-color: color-mix(in srgb, var(--palette-plum) 76%, var(--palette-ivory) 10%);
+  border: 1px solid color-mix(in srgb, var(--palette-lavender) 78%, var(--palette-ivory) 14%);
+  box-shadow:
+    inset 0 0 28px color-mix(in srgb, var(--palette-sand) 24%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--palette-ivory) 24%, transparent),
+    0 24px 64px color-mix(in srgb, var(--palette-plum) 72%, transparent);
+}
+
+.stark-glass-panel {
+  background-color: color-mix(in srgb, var(--palette-plum) 88%, var(--palette-lavender) 6%);
+  border: 1px solid color-mix(in srgb, var(--palette-lavender) 54%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--palette-ivory) 14%, transparent),
+    0 18px 42px color-mix(in srgb, var(--palette-plum) 70%, transparent);
+}
+
+/* Palette-only high-contrast mode */
+html[data-high-contrast="true"] .stark-glass-input,
+html[data-high-contrast="true"] .stark-glass-panel {
+  background-color: var(--palette-plum);
+  border: 2px solid var(--palette-ivory);
+  box-shadow: 0 0 0 1px var(--palette-sand);
+}
+html[data-high-contrast="true"] .stark-muted-copy {
+  color: var(--palette-white);
+}
+html[data-high-contrast="true"] .stark-accent-button {
+  background-color: var(--palette-sand);
+  color: var(--palette-plum);
+  border: 2px solid var(--palette-white);
+}
+
+.stark-muted-copy {
+  color: color-mix(in srgb, var(--palette-ivory) 88%, var(--palette-sand) 12%);
+}
+
+/* Single-use compositor transitions */
+.stark-panel-enter {
+  transition:
+    opacity 220ms var(--ease-settle),
+    transform 220ms var(--ease-settle);
+}
